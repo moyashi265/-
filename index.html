@@ -49,6 +49,7 @@
   <h1 style="font-size:30px;line-height:1.25;margin:0">📦 消耗品<br><span style="margin-left:-4px">在庫管理</span></h1>
   <div style="display:flex;flex-direction:column;gap:6px;width:30%;min-width:120px">
     <button id="masterBtn" style="width:100%;white-space:nowrap;background:#c0392b;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:15px;padding:10px 4px" onclick="openMaster()">🔒 マスター編集</button>
+    <button class="gray" style="width:100%;white-space:nowrap" onclick="toggleLog()">入出庫履歴</button>
     <div id="syncBadge">同期 OFF（この端末のみ）</div>
   </div>
 </header>
@@ -62,8 +63,10 @@
     <button class="green" onclick="openItemDialog()">＋ 品目を追加</button>
   </div>
   <div id="items"></div>
-  <h3>最近の履歴</h3>
-  <div id="log">まだありません</div>
+  <div id="logWrap" style="display:none">
+    <h3>入出庫履歴</h3>
+    <div id="log">まだありません</div>
+  </div>
 </main>
 
 <dialog id="itemDialog">
@@ -82,7 +85,7 @@
 <dialog id="qtyDialog">
   <h3 id="qtyTitle"></h3>
   <label>数量</label><input id="fQty" type="number" value="1" min="1">
-  <label>入力者（任意）</label><input id="fWho">
+  <label>入力者（必須）</label><input id="fWho">
   <div class="row">
     <button class="green" onclick="saveQty()">OK</button>
     <button class="gray" onclick="qtyDialog.close()">キャンセル</button>
@@ -185,8 +188,8 @@ function render() {
     div.className = "card " + ((i.ordered || 0) > 0 ? "ordered" : low ? "low" : "ok");
     div.innerHTML = `
       <div><div class="name"></div>
-      <div class="sub">${i.category ? i.category + " / " : ""}発注点 ${i.reorder || 0} / 発注中 ${i.ordered || 0}${i.stdOrder ? " / 標準発注 " + i.stdOrder : ""}</div></div>
-      <div class="stock">${i.stock}</div>
+      <div class="sub">${i.category ? i.category + " / " : ""}発注点 ${i.reorder || 0}${i.stdOrder ? " / 標準発注 " + i.stdOrder : ""}</div></div>
+      <div style="text-align:right"><div class="stock">${i.stock}</div>${(i.ordered||0)>0?`<div style="font-weight:bold;color:#b26a00;white-space:nowrap">発注中 ${i.ordered}</div>`:""}</div>
       <div class="actions">${page === "master" ? `
         <button class="small gray" data-a="up">↑</button>
         <button class="small gray" data-a="down">↓</button>
@@ -200,6 +203,11 @@ function render() {
     div.querySelectorAll("button").forEach(b => b.onclick = () => act(i, b.dataset.a));
     el.appendChild(div);
   }
+}
+function toggleLog() {
+  const w = document.getElementById("logWrap");
+  w.style.display = w.style.display === "none" ? "" : "none";
+  if (w.style.display === "") w.scrollIntoView({ behavior: "smooth" });
 }
 function renderLog() {
   document.getElementById("log").textContent =
@@ -226,11 +234,14 @@ function act(item, a) {
   document.getElementById("qtyTitle").textContent =
     item.name + "：" + { in: "入庫", out: "出庫", order: "発注" }[a];
   document.getElementById("fQty").value = (a === "order" && item.stdOrder) ? item.stdOrder : 1;
+  document.getElementById("fWho").value = localStorage.getItem("who") || "";
   qtyDialog.showModal();
 }
 async function saveQty() {
   const qty = Number(document.getElementById("fQty").value);
   const who = document.getElementById("fWho").value.trim();
+  if (!who) { alert("入力者を入れてください"); document.getElementById("fWho").focus(); return; }
+  localStorage.setItem("who", who);
   if (!qty || qty <= 0) return alert("数量を入れてください");
   const { item, a } = qtyTarget;
   const next = { ...item };
