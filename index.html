@@ -47,17 +47,18 @@
 <body>
 <header>
   <h1>📦 消耗品 在庫管理</h1>
-  <div id="syncBadge">同期 OFF（この端末のみ）</div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <button id="masterBtn" class="gray" onclick="openMaster()">マスター編集</button>
+    <div id="syncBadge">同期 OFF（この端末のみ）</div>
+  </div>
 </header>
 <main>
   <div class="toolbar">
-    <button id="tabStock" onclick="showPage('stock')">在庫管理</button>
-    <button id="tabMaster" class="gray" onclick="showPage('master')">マスター編集</button>
     <input id="search" placeholder="品目を検索" oninput="render()">
     <select id="catFilter" onchange="render()"><option value="">全カテゴリ</option></select>
-    <button class="gray" onclick="document.getElementById('settings').showModal()">⚙ 同期設定</button>
   </div>
   <div id="masterBar" style="display:none; margin-bottom:12px">
+    <button class="gray" onclick="showPage('stock')">← 在庫管理に戻る</button>
     <button class="green" onclick="openItemDialog()">＋ 品目を追加</button>
   </div>
   <div id="items"></div>
@@ -148,11 +149,20 @@ async function addLog(text) {
   else { logs.unshift(entry); logs = logs.slice(0, 30); persistLocal(); renderLog(); }
 }
 
+const MASTER_HASH = "ad31be335747d687ac87602130eec0da4c452fb81c8df77ff5040c69bc80f852";
+async function openMaster() {
+  if (sessionStorage.getItem("masterUnlocked") === "1") return showPage("master");
+  const pw = prompt("マスター編集のパスワードを入力してください");
+  if (pw === null) return;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
+  const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  if (hex === MASTER_HASH) { sessionStorage.setItem("masterUnlocked", "1"); showPage("master"); }
+  else alert("パスワードが違います");
+}
 function showPage(p) {
   page = p;
   document.getElementById("masterBar").style.display = p === "master" ? "" : "none";
-  document.getElementById("tabStock").className = p === "stock" ? "" : "gray";
-  document.getElementById("tabMaster").className = p === "master" ? "" : "gray";
+  document.getElementById("masterBtn").style.display = p === "master" ? "none" : "";
   render();
 }
 function render() {
