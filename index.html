@@ -11,7 +11,7 @@
   header { background: #2f6fb2; color: #fff; padding: 14px 18px;
            display: flex; justify-content: space-between; align-items: center; }
   header h1 { font-size: 18px; margin: 0; white-space: nowrap; }
-  #syncBadge { font-weight: bold; padding: 6px 10px; border-radius: 8px;
+  #syncBadge { font-weight: bold; padding: 6px 10px; border-radius: 8px; text-align:center; box-sizing:border-box; width:100%;
                background: #d64545; color: #fff; font-size: 12px; white-space: nowrap; }
   #syncBadge.on { background: #2e9e5b; }
   main { max-width: 900px; margin: 0 auto; padding: 14px; }
@@ -47,8 +47,8 @@
 <body>
 <header>
   <h1>📦 消耗品 在庫管理</h1>
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-    <button id="masterBtn" class="gray" onclick="openMaster()">マスター編集</button>
+  <div style="display:flex;flex-direction:column;gap:6px;width:25%;min-width:110px">
+    <button id="masterBtn" class="gray" style="width:100%" onclick="openMaster()">マスター編集</button>
     <div id="syncBadge">同期 OFF（この端末のみ）</div>
   </div>
 </header>
